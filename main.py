@@ -4,7 +4,7 @@ main.py — Entry point for CFU Counter Pro
 
 import sys
 import logging
-from PyQt6.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication
 
 logging.basicConfig(
     level=logging.INFO,
@@ -20,7 +20,7 @@ def main():
     app.setApplicationName("CFU Counter Pro")
     window = CFUApp()
     window.show()
-    sys.exit(app.exec())
+    sys.exit(app.exec_())
 
 
 if __name__ == "__main__":

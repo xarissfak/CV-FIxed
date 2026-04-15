@@ -5,9 +5,9 @@ No logic changes; tabs remain identical to original.
 
 import sys
 import logging
-from PyQt6.QtWidgets import QMainWindow, QTabWidget, QMessageBox
-from PyQt6.QtGui import QFont
-from PyQt6.QtCore import Qt
+from PyQt5.QtWidgets import QMainWindow, QTabWidget, QMessageBox
+from PyQt5.QtGui import QFont
+from PyQt5.QtCore import Qt
 
 from config import config
 from db import CSVDatabase

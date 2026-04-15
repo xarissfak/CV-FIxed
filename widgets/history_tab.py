@@ -14,14 +14,15 @@ import os
 import sys
 import logging
 from pathlib import Path
+from typing import Optional, List
 
-from PyQt6.QtWidgets import (
+from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QTableWidget, QTableWidgetItem,
     QHeaderView, QMessageBox, QFileDialog,
 )
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QFont
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QColor, QFont
 
 from config import config
 from db import CSVDatabase
@@ -65,23 +66,23 @@ class HistoryTab(QWidget):
         self.table.setColumnCount(len(_SHOW_COLS))
         self.table.setHorizontalHeaderLabels(_SHOW_HEADERS)
         self.table.horizontalHeader().setSectionResizeMode(
-            len(_SHOW_COLS) - 1, QHeaderView.ResizeMode.Stretch   # Notes stretches
+            len(_SHOW_COLS) - 1, QHeaderView.Stretch   # Notes stretches
         )
         for i in range(len(_SHOW_COLS) - 1):
             self.table.horizontalHeader().setSectionResizeMode(
-                i, QHeaderView.ResizeMode.ResizeToContents
+                i, QHeaderView.ResizeToContents
             )
-        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setAlternatingRowColors(True)
         self.table.setStyleSheet("alternate-background-color: #222a2a;")
         self.table.setFont(QFont("Consolas", 9))
-        self.table.horizontalHeader().setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
+        self.table.horizontalHeader().setFont(QFont("Segoe UI", 9, QFont.Bold))
 
         # ── Stats bar ─────────────────────────────────────────────────────
         self.stats_label = QLabel()
         self.stats_label.setStyleSheet("font-size:12px; color:#aaa;")
-        self.stats_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.stats_label.setAlignment(Qt.AlignCenter)
 
         # ── Button row ────────────────────────────────────────────────────
         btn_refresh = QPushButton("🔄  Ανανέωση")
@@ -126,7 +127,7 @@ class HistoryTab(QWidget):
             for j, col in enumerate(_SHOW_COLS):
                 text = row.get(col, "")
                 item = QTableWidgetItem(text)
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                item.setTextAlignment(Qt.AlignCenter)
 
                 # ── NEW: colour-code the Valid column ──────────────────────
                 if col == "Valid" and text in _VALID_COLOURS:
@@ -142,7 +143,7 @@ class HistoryTab(QWidget):
             self.stats_label.setText("Δεν υπάρχουν μετρήσεις ακόμα.")
             return
 
-        cfus: list[int] = []
+        cfus: List[int] = []
         valid_count = 0
         for r in rows:
             cfu_str = r.get("CFU", "")
@@ -212,7 +213,7 @@ class HistoryTab(QWidget):
         rows = self.db.load_all()
 
         # ── NEW: find most recent marked image to embed in PDF ─────────────
-        last_img: Path | None = None
+        last_img: Optional[Path] = None
         for row in reversed(rows):
             img_name = row.get("Marked", "")
             if img_name:

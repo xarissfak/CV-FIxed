@@ -8,11 +8,12 @@ Changes vs original:
 """
 
 import math
+from typing import Optional
 import cv2
 import numpy as np
-from PyQt6.QtGui import QImage, QPixmap
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QLabel, QSizePolicy
+from PyQt5.QtGui import QImage, QPixmap
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QLabel, QSizePolicy
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -26,12 +27,12 @@ class ResizableImageLabel(QLabel):
     """
     def __init__(self, placeholder: str = "", parent=None):
         super().__init__(placeholder, parent)
-        self._source_pixmap: QPixmap | None = None
-        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._source_pixmap: Optional[QPixmap] = None
+        self.setAlignment(Qt.AlignCenter)
         self.setMinimumSize(1, 1)
         self.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Expanding,
+            QSizePolicy.Expanding,
         )
 
     def set_pixmap(self, pixmap: QPixmap):
@@ -48,8 +49,8 @@ class ResizableImageLabel(QLabel):
             return
         scaled = self._source_pixmap.scaled(
             self.size(),
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
+            Qt.KeepAspectRatio,
+            Qt.SmoothTransformation,
         )
         super().setPixmap(scaled)
 
@@ -66,15 +67,15 @@ def frame_to_pixmap(
     """Convert a BGR numpy frame to a scaled QPixmap."""
     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     h, w = rgb.shape[:2]
-    qt_img = QImage(rgb.data.tobytes(), w, h, w * 3, QImage.Format.Format_RGB888)
+    qt_img = QImage(rgb.data.tobytes(), w, h, w * 3, QImage.Format_RGB888)
     transform = (
-        Qt.TransformationMode.SmoothTransformation
+        Qt.SmoothTransformation
         if smooth
-        else Qt.TransformationMode.FastTransformation
+        else Qt.FastTransformation
     )
     return QPixmap.fromImage(qt_img).scaled(
         target_size,
-        Qt.AspectRatioMode.KeepAspectRatio,
+        Qt.KeepAspectRatio,
         transform,
     )
 

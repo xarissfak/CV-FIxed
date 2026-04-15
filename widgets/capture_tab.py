@@ -19,15 +19,16 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from datetime import datetime
 from pathlib import Path
+from typing import Optional, List
 import shutil
 
-from PyQt6.QtWidgets import (
+from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QMessageBox, QPlainTextEdit, QButtonGroup,
     QGroupBox, QComboBox, QDoubleSpinBox, QFrame, QSizePolicy,
 )
-from PyQt6.QtCore import Qt, QPoint, pyqtSignal
-from PyQt6.QtGui import QPixmap, QImage, QPainter, QPen, QColor, QFont
+from PyQt5.QtCore import Qt, QPoint, pyqtSignal
+from PyQt5.QtGui import QPixmap, QImage, QPainter, QPen, QColor, QFont
 
 from config import config, DILUTION_LABELS, DILUTION_VALUES, CFU_MIN_VALID, CFU_MAX_VALID
 from db import CSVDatabase
@@ -271,7 +272,7 @@ class DilutionPanel(QGroupBox):
     def get_volume_ml(self) -> float:
         return self.spin_vol.value()
 
-    def get_cfu_per_ml(self) -> float | None:
+    def get_cfu_per_ml(self) -> Optional[float]:
         d = self.get_dilution_factor()
         v = self.get_volume_ml()
         if d <= 0 or v <= 0:
@@ -342,10 +343,10 @@ class CaptureTab(QWidget):
         self.db        = db
         self.get_frame = get_current_frame_fn
 
-        self.original_image: cv2.typing.MatLike | None = None
-        self.colonies: list[Colony] = []
-        self._undo_stack: list[list[Colony]] = []
-        self._redo_stack: list[list[Colony]] = []
+        self.original_image: Optional[cv2.Mat] = None
+        self.colonies: List[Colony] = []
+        self._undo_stack: List[List[Colony]] = []
+        self._redo_stack: List[List[Colony]] = []
         self._default_box_size = 44
 
         self._build_ui()
@@ -368,7 +369,7 @@ class CaptureTab(QWidget):
         self.count_label.setStyleSheet(
             "font-size:26px; color:#ff9900; font-weight:bold;"
         )
-        self.count_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.count_label.setAlignment(Qt.AlignCenter)
 
         left.addWidget(self.edit_label, stretch=1)
         left.addWidget(self.count_label)
@@ -421,7 +422,7 @@ class CaptureTab(QWidget):
             "   ‖   Draw: κλικ+drag=ΜΕΓΑΛΗ ΑΠΟΙΚΙΑ"
         )
         hint.setStyleSheet("color:#555; font-size:10px;")
-        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        hint.setAlignment(Qt.AlignCenter)
         hint.setWordWrap(True)
 
         # Action buttons
@@ -639,7 +640,7 @@ class CaptureTab(QWidget):
 
         rgb = cv2.cvtColor(display, cv2.COLOR_BGR2RGB)
         h, w = rgb.shape[:2]
-        qt_img = QImage(rgb.data.tobytes(), w, h, w * 3, QImage.Format.Format_RGB888)
+        qt_img = QImage(rgb.data.tobytes(), w, h, w * 3, QImage.Format_RGB888)
         self.edit_label.set_pixmap(QPixmap.fromImage(qt_img))
         self.count_label.setText(f"Αποικίες: {n}")
         self.dil_panel.update_count(n)

@@ -6,8 +6,9 @@ threads.py — Background YOLO detection thread
 """
 
 import logging
+from typing import Optional
 import numpy as np
-from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt5.QtCore import QThread, pyqtSignal
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +20,7 @@ class DetectionThread(QThread):
     def __init__(self, model, parent=None):
         super().__init__(parent)
         self.model = model
-        self._frame: np.ndarray | None = None
+        self._frame: Optional[np.ndarray] = None
         self._conf: float = 0.25
         self._imgsz: int = 640
 

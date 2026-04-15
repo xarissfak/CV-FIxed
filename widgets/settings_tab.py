@@ -9,12 +9,12 @@ Fixes vs original:
 """
 
 import logging
-from PyQt6.QtWidgets import (
+from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QScrollArea, QFormLayout, QGroupBox,
     QDoubleSpinBox, QSpinBox, QPushButton, QLabel,
     QLineEdit, QMessageBox, QHBoxLayout, QFileDialog, QComboBox,
 )
-from PyQt6.QtCore import Qt
+from PyQt5.QtCore import Qt
 
 from config import config, DILUTION_LABELS, AppConfig
 
@@ -35,7 +35,7 @@ class SettingsTab(QWidget):
 
         inner = QWidget()
         layout = QVBoxLayout(inner)
-        layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        layout.setAlignment(Qt.AlignTop)
         layout.setSpacing(12)
 
         grp_style = (
@@ -184,7 +184,7 @@ class SettingsTab(QWidget):
             "από επανεκκίνηση του live video."
         )
         note.setStyleSheet("color:#fa0; font-size:11px;")
-        note.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        note.setAlignment(Qt.AlignCenter)
         note.setWordWrap(True)
 
         for grp in [grp_det, grp_edit, grp_cam, grp_store, grp_dil, grp_pdf]:

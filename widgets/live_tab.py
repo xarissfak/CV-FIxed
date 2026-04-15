@@ -9,11 +9,11 @@ Fixes vs original:
 
 import cv2
 import logging
-from PyQt6.QtWidgets import (
+from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QMessageBox,
 )
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QImage, QPixmap
+from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtGui import QImage, QPixmap
 
 from config import config
 from threads import DetectionThread
@@ -52,7 +52,7 @@ class LiveTab(QWidget):
         self.count_label.setStyleSheet(
             "font-size:24px; color:#00ff88; font-weight:bold;"
         )
-        self.count_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.count_label.setAlignment(Qt.AlignCenter)
 
         btn_start = QPushButton("▶  ΞΕΚΙΝΑ LIVE")
         btn_start.clicked.connect(self.start)
@@ -104,7 +104,7 @@ class LiveTab(QWidget):
         display = self._annotated_frame if self._annotated_frame is not None else frame
         rgb = cv2.cvtColor(display, cv2.COLOR_BGR2RGB)
         h, w = rgb.shape[:2]
-        qt_img = QImage(rgb.data.tobytes(), w, h, w * 3, QImage.Format.Format_RGB888)
+        qt_img = QImage(rgb.data.tobytes(), w, h, w * 3, QImage.Format_RGB888)
         self.video_label.set_pixmap(QPixmap.fromImage(qt_img))
 
     # ── Detection callback ───────────────────────────────────────────────────

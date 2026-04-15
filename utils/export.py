@@ -115,7 +115,7 @@ def export_pdf(
         ))
 
         # ── Summary statistics ────────────────────────────────────────────
-        cfu_vals: list[int] = []
+        cfu_vals: List[int] = []
         valid_count = 0
         for r in rows:
             try:
