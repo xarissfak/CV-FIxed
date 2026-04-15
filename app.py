@@ -12,6 +12,7 @@ from PyQt5.QtCore import Qt
 from config import config
 from db import CSVDatabase
 from threads import DetectionThread
+from model_wrapper import ModelWrapper
 from widgets.live_tab import LiveTab
 from widgets.capture_tab import CaptureTab
 from widgets.history_tab import HistoryTab
@@ -121,8 +122,7 @@ class CFUApp(QMainWindow):
 
         # ── Shared resources ──────────────────────────────────────────────
         try:
-            from ultralytics import YOLO
-            self.model = YOLO(config.model_path)
+            self.model = ModelWrapper(config.model_path)
         except Exception as e:
             QMessageBox.critical(
                 self, "Model Error",
