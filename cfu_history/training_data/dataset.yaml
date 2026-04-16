@@ -1,0 +1,7 @@
+path: C:\Users\user\Desktop\coded\git\CFU-Pro\cfu_history\training_data
+train: images
+val: images
+
+nc: 1
+names:
+  0: colony

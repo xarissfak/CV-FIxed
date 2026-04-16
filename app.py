@@ -1,22 +1,30 @@
 """
-app.py — CFUApp: Main window — assembles all tabs, owns shared resources
-No logic changes; tabs remain identical to original.
+app.py — CFUApp: Main window
+
+Sprint 1 additions vs CV-FIxed-camera:
+  • CFUDatabase (SQLite) replaces CSVDatabase
+  • Menu bar: Database → Audit Trail (Ctrl+L)
+  • Status bar: model / camera / measurement count / db filename
 """
 
 import sys
 import logging
-from PyQt5.QtWidgets import QMainWindow, QTabWidget, QMessageBox
+from PyQt5.QtWidgets import (
+    QMainWindow, QTabWidget, QMessageBox,
+    QAction, QStatusBar, QLabel,
+)
 from PyQt5.QtGui import QFont
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QTimer
 
 from config import config
-from db import CSVDatabase
+from db import CFUDatabase
 from threads import DetectionThread
 from model_wrapper import ModelWrapper
 from widgets.live_tab import LiveTab
 from widgets.capture_tab import CaptureTab
 from widgets.history_tab import HistoryTab
 from widgets.settings_tab import SettingsTab
+from logs.audit_dialog import AuditLogDialog
 
 logger = logging.getLogger(__name__)
 
@@ -87,28 +95,24 @@ QComboBox QAbstractItemView {
 }
 
 QScrollBar:vertical {
-    background: #2a2a2a;
-    width: 10px;
-    border-radius: 5px;
+    background: #2a2a2a; width: 10px; border-radius: 5px;
 }
 QScrollBar::handle:vertical {
-    background: #555;
-    border-radius: 5px;
-    min-height: 20px;
+    background: #555; border-radius: 5px; min-height: 20px;
 }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-
 QScrollBar:horizontal {
-    background: #2a2a2a;
-    height: 10px;
-    border-radius: 5px;
+    background: #2a2a2a; height: 10px; border-radius: 5px;
 }
 QScrollBar::handle:horizontal {
-    background: #555;
-    border-radius: 5px;
-    min-width: 20px;
+    background: #555; border-radius: 5px; min-width: 20px;
 }
 QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+
+QMenuBar { background: #111; color: #ccc; }
+QMenuBar::item:selected { background: #0078d4; color: white; }
+QMenu { background: #2a2a2a; color: #fff; border: 1px solid #555; }
+QMenu::item:selected { background: #0078d4; }
 """
 
 
@@ -130,8 +134,11 @@ class CFUApp(QMainWindow):
             )
             sys.exit(1)
 
-        self.db         = CSVDatabase()
+        self.db         = CFUDatabase()          # Sprint 1: SQLite
         self.det_thread = DetectionThread(self.model, parent=self)
+
+        # Log application start
+        self.db.log_action("START", "SYSTEM", details="CFU Counter Pro launched")
 
         # ── Tabs ──────────────────────────────────────────────────────────
         self.live_tab     = LiveTab(self.det_thread)
@@ -147,16 +154,58 @@ class CFUApp(QMainWindow):
         tabs.addTab(self.capture_tab,  "  🔬  Capture & Edit  ")
         tabs.addTab(self.history_tab,  "  📋  History  ")
         tabs.addTab(self.settings_tab, "  ⚙️   Settings  ")
-
         tabs.currentChanged.connect(self._on_tab_change)
         self.setCentralWidget(tabs)
 
-    def _on_tab_change(self, idx: int):
-        if idx == 2:   # History tab — always refresh on switch
+        # ── Menu bar ──────────────────────────────────────────────────────
+        db_menu  = self.menuBar().addMenu("🗄  Database")
+        act_audit = QAction("📋  Audit Trail", self)
+        act_audit.setShortcut("Ctrl+L")
+        act_audit.triggered.connect(self._open_audit)
+        db_menu.addAction(act_audit)
+
+        # ── Status bar ────────────────────────────────────────────────────
+        sb = QStatusBar()
+        sb.setStyleSheet("QStatusBar{background:#111;color:#888;font-size:11px;}"
+                         "QStatusBar::item{border:none;}")
+        self.setStatusBar(sb)
+        self._sb_model  = QLabel()
+        self._sb_camera = QLabel()
+        self._sb_count  = QLabel()
+        self._sb_db     = QLabel()
+        for lbl in (self._sb_model, self._sb_camera, self._sb_count, self._sb_db):
+            lbl.setStyleSheet("padding:0 12px;color:#888;")
+            sb.addPermanentWidget(lbl)
+        self._update_statusbar()
+
+        # Refresh status bar every 30 s
+        self._sb_timer = QTimer(self)
+        self._sb_timer.timeout.connect(self._update_statusbar)
+        self._sb_timer.start(30_000)
+
+    # ── Menu actions ──────────────────────────────────────────────────────
+    def _open_audit(self) -> None:
+        AuditLogDialog(self.db, self).exec_()
+
+    # ── Status bar ────────────────────────────────────────────────────────
+    def _update_statusbar(self) -> None:
+        model_name = config.model_path.replace("\\", "/").split("/")[-1]
+        n_records  = len(self.db.load_all())
+        db_file    = self.db.db_path.name
+        self._sb_model.setText(f"⚙ Model: {model_name}")
+        self._sb_camera.setText(f"📷 Camera: {config.camera_index}")
+        self._sb_count.setText(f"📊 Measurements: {n_records}")
+        self._sb_db.setText(f"🗄 DB: {db_file}")
+
+    # ── Tab events ────────────────────────────────────────────────────────
+    def _on_tab_change(self, idx: int) -> None:
+        if idx == 2:
             self.history_tab.refresh()
+            self._update_statusbar()
 
     # ── Lifecycle ─────────────────────────────────────────────────────────
     def closeEvent(self, event):
+        self.db.log_action("STOP", "SYSTEM", details="CFU Counter Pro closed")
         self.live_tab.cleanup()
         self.det_thread.stop()
         event.accept()

@@ -1,0 +1,18 @@
+{
+  "conf_threshold": 0.25,
+  "imgsz_live": 640,
+  "imgsz_capture": 1280,
+  "model_path": "best.pt",
+  "circle_radius": 10,
+  "delete_radius": 10,
+  "camera_index": 0,
+  "camera_width": 1280,
+  "camera_height": 720,
+  "fps_display": 60,
+  "history_folder": "cfu_history",
+  "max_undo_steps": 50,
+  "dilution_index": 1,
+  "volume_ml": 1.0,
+  "pdf_lab_name": "Laboratory",
+  "pdf_operator": ""
+}

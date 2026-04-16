@@ -102,10 +102,20 @@ class SettingsTab(QWidget):
         grp_cam.setStyleSheet(grp_style)
         form_cam = QFormLayout(grp_cam)
 
-        self.spin_cam_idx = QSpinBox()
-        self.spin_cam_idx.setRange(0, 9)
-        self.spin_cam_idx.setValue(config.camera_index)
-        form_cam.addRow("Camera index:", self.spin_cam_idx)
+        # Camera selector row: combo + refresh button
+        self.combo_cam = QComboBox()
+        self.combo_cam.setMinimumWidth(220)
+        btn_refresh_cam = QPushButton("🔄")
+        btn_refresh_cam.setMaximumWidth(36)
+        btn_refresh_cam.setToolTip("Ανίχνευση διαθέσιμων καμερών")
+        btn_refresh_cam.clicked.connect(self._detect_cameras)
+        row_cam = QHBoxLayout()
+        row_cam.addWidget(self.combo_cam)
+        row_cam.addWidget(btn_refresh_cam)
+        form_cam.addRow("Κάμερα:", row_cam)
+
+        # Populate on startup
+        self._detect_cameras(silent=True)
 
         self.spin_cam_w = QSpinBox()
         self.spin_cam_w.setRange(320, 3840)
@@ -198,12 +208,65 @@ class SettingsTab(QWidget):
         outer.addWidget(scroll)
 
     # ── Helpers ─────────────────────────────────────────────────────────────
+    def _detect_cameras(self, silent=False):
+        """Scan camera indices 0-9, populate combo with found devices."""
+        import cv2
+        from PyQt5.QtWidgets import QApplication
+
+        prev_index = self.combo_cam.currentData()
+
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        found = []
+        for idx in range(3):
+            cap = cv2.VideoCapture(idx)
+            if cap.isOpened():
+                # Try to read a frame to confirm it's real
+                ok, _ = cap.read()
+                if ok:
+                    found.append(idx)
+            cap.release()
+        QApplication.restoreOverrideCursor()
+
+        self.combo_cam.clear()
+        if found:
+            for idx in found:
+                label = f"Camera {idx}"
+                if idx == 0:
+                    label += "  (built-in / default)"
+                self.combo_cam.addItem(label, userData=idx)
+            # Restore previously selected index if still available
+            restored = False
+            for i in range(self.combo_cam.count()):
+                if self.combo_cam.itemData(i) == (prev_index or config.camera_index):
+                    self.combo_cam.setCurrentIndex(i)
+                    restored = True
+                    break
+            if not restored:
+                self.combo_cam.setCurrentIndex(0)
+        else:
+            self.combo_cam.addItem("Καμία κάμερα δεν βρέθηκε", userData=0)
+
+        if not silent:
+            msg = (
+                f"Βρέθηκαν {len(found)} κάμερα(ες): {found}"
+                if found else
+                "Δεν βρέθηκε καμία κάμερα."
+            )
+            QMessageBox.information(self, "Ανίχνευση καμερών", msg)
+
+
     def _browse_model(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, "Επιλογή model", "", "PyTorch model (*.pt)"
+            self,
+            "Επιλογή model",
+            "",
+            "Models (*.pt *.onnx)"
         )
         if path:
             self.edit_model.setText(path)
+
+
+
 
     def _save(self):
         config.conf_threshold  = self.spin_conf.value()
@@ -213,7 +276,7 @@ class SettingsTab(QWidget):
         config.circle_radius   = self.spin_radius.value()
         config.delete_radius   = self.spin_del_radius.value()
         config.max_undo_steps  = self.spin_undo.value()
-        config.camera_index    = self.spin_cam_idx.value()
+        config.camera_index    = self.combo_cam.currentData() if self.combo_cam.currentData() is not None else 0
         config.camera_width    = self.spin_cam_w.value()
         config.camera_height   = self.spin_cam_h.value()
         config.fps_display     = self.spin_fps.value()
@@ -240,7 +303,12 @@ class SettingsTab(QWidget):
         self.spin_radius.setValue(defaults.circle_radius)
         self.spin_del_radius.setValue(defaults.delete_radius)
         self.spin_undo.setValue(defaults.max_undo_steps)
-        self.spin_cam_idx.setValue(defaults.camera_index)
+        self._detect_cameras(silent=True)
+        # select default index in combo
+        for i in range(self.combo_cam.count()):
+            if self.combo_cam.itemData(i) == defaults.camera_index:
+                self.combo_cam.setCurrentIndex(i)
+                break
         self.spin_cam_w.setValue(defaults.camera_width)
         self.spin_cam_h.setValue(defaults.camera_height)
         self.spin_fps.setValue(defaults.fps_display)
