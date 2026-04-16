@@ -83,7 +83,7 @@ class SettingsTab(QWidget):
         form_edit = QFormLayout(grp_edit)
 
         self.spin_radius = QSpinBox()
-        self.spin_radius.setRange(5, 80)
+        self.spin_radius.setRange(1, 80)
         self.spin_radius.setValue(config.circle_radius)
         form_edit.addRow("Ακτίνα κύκλου (px):", self.spin_radius)
 

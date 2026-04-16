@@ -564,7 +564,7 @@ class CaptureTab(QWidget):
                 self._refresh()
                 return
         # Nothing hit → add
-        sz = self._default_box_size
+        sz = config.circle_radius * 2
         self._push_undo()
         self.colonies.append(Colony(ix, iy, sz, sz))
         self._refresh()
